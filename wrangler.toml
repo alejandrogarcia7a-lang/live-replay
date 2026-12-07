@@ -6,7 +6,7 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "live-db"
-database_id = "PON-AQUI-EL-ID-DE-TU-BASE-D1"
+database_id = "3c998a2c-6f71-458c-b0ad-7b02e38f5d7b"
 
 # Videos (R2 no cobra por el tráfico de salida)
 [[r2_buckets]]
@@ -15,4 +15,3 @@ bucket_name = "live-videos"
 
 # La contraseña del panel NO va aquí: se configura como secreto
 # (Cloudflare → tu proyecto → Configuración → Variables y secretos → ADMIN_PASSWORD).
-# Para probar en local, ponla en el archivo .dev.vars
