@@ -1,0 +1,18 @@
+name = "live-replay"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+# Base de datos: lives y métricas
+[[d1_databases]]
+binding = "DB"
+database_name = "live-db"
+database_id = "PON-AQUI-EL-ID-DE-TU-BASE-D1"
+
+# Videos (R2 no cobra por el tráfico de salida)
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "live-videos"
+
+# La contraseña del panel NO va aquí: se configura como secreto
+# (Cloudflare → tu proyecto → Configuración → Variables y secretos → ADMIN_PASSWORD).
+# Para probar en local, ponla en el archivo .dev.vars

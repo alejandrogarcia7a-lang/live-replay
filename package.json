@@ -1,0 +1,14 @@
+{
+  "name": "live-replay-mvp",
+  "private": true,
+  "description": "Lives grabados con compra directa en Shopify",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:init:local": "wrangler d1 execute live-db --local --file=schema.sql",
+    "db:init": "wrangler d1 execute live-db --remote --file=schema.sql",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.165.0"
+  }
+}
