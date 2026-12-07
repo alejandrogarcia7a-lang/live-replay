@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Editar live</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="crumb" href="/admin/">← Mis lives</a>
+    <h1 id="title">Cargando…</h1>
+    <span class="pill off" id="state">Borrador</span>
+  </div>
+
+  <div class="editor" id="editor" hidden>
+    <div class="stack">
+
+      <section class="card">
+        <h2>1. Video</h2>
+        <p class="hint">Sube el video vertical del live, sin límite de duración. Para que cargue rápido en celular, expórtalo en MP4 vertical a 720p.</p>
+        <label class="upload" id="drop">
+          <input type="file" id="file" accept="video/mp4,video/quicktime,video/webm,video/*" hidden>
+          <span id="dropTxt"><strong>Toca para escoger el video</strong> o arrástralo aquí</span>
+        </label>
+        <div id="upWrap" hidden style="margin-top:12px">
+          <div class="progress"><i id="upBar"></i></div>
+          <div class="row" style="margin-top:6px;justify-content:space-between;align-items:center"><small id="upTxt" style="color:var(--dim)"></small><button class="btn sm ghost" type="button" id="upCancel">Cancelar</button></div>
+        </div>
+        <p id="vidName" style="margin:10px 0 0;color:var(--dim);font-size:13px"></p>
+      </section>
+
+      <section class="card">
+        <h2>2. Producto de Shopify</h2>
+        <p class="hint">Pega el link del producto en tu tienda. Traemos el nombre, el precio, la foto y el link directo al pago.</p>
+        <div class="row">
+          <label class="f grow">Link del producto<input class="i" id="shopUrl" inputmode="url" placeholder="https://tutienda.com/products/combo-hombre"></label>
+          <button class="btn" type="button" id="shopGo">Traer producto</button>
+        </div>
+        <div class="prod" id="prodCard" hidden style="margin-top:12px"><img id="prodImg" alt=""><div><b id="prodName"></b><small id="prodLink"></small></div></div>
+        <label class="f" id="varWrap" hidden style="margin-top:12px">Variante que se compra<select class="i" id="variante"></select></label>
+        <div class="grid" style="margin-top:12px">
+          <label class="f">Nombre en el live<input class="i" id="pNombre" maxlength="90"></label>
+          <label class="f">Detalle corto<input class="i" id="pDetalle" maxlength="120" placeholder="4 perfumes · uno para cada momento"></label>
+          <label class="f">Precio (COP)<input class="i" id="pPrecio" type="number" min="0" step="100"></label>
+          <label class="f">Precio antes (opcional, solo si es real)<input class="i" id="pAntes" type="number" min="0" step="100"></label>
+        </div>
+        <label class="f" style="margin-top:12px">Etiquetas del producto, separadas por coma<input class="i" id="pIncluye" placeholder="Diario, Oficina, Gym, Noche"></label>
+      </section>
+
+      <section class="card">
+        <h2>3. Preguntas en el video</h2>
+        <p class="hint">Preguntas reales de clientes (de WhatsApp o de los comentarios) que aparecen en el chat justo cuando la presentadora las responde. Dale play al video de la derecha y toca “Agregar en este segundo”.</p>
+        <div class="qlist" id="qlist"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" type="button" id="qAddNow">+ Agregar en este segundo</button>
+          <button class="btn ghost" type="button" id="qAdd">+ Agregar en 0:00</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Banner y oferta</h2>
+        <p class="hint">El banner entra cada pocos segundos y abre el producto. Usa solo mensajes que sean verdad.</p>
+        <div class="grid">
+          <label class="f">Aparece cada (segundos)<input class="i" id="bCada" type="number" min="5" max="120"></label>
+          <label class="f">Se queda (segundos)<input class="i" id="bDura" type="number" min="2" max="20"></label>
+        </div>
+        <div class="qlist" id="blist" style="margin-top:12px"></div>
+        <button class="btn ghost" type="button" id="bAdd" style="margin-top:8px">+ Agregar mensaje</button>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <div class="grid">
+          <label class="f">Texto de la oferta (arriba)<input class="i" id="oTexto" maxlength="60" placeholder="Pagas al recibir"></label>
+          <label class="f">Cupón (opcional)<input class="i" id="oCupon" maxlength="40"></label>
+          <label class="f">La oferta termina (opcional)<input class="i" id="oFin" type="datetime-local"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5. Tienda y link</h2>
+        <div class="grid">
+          <label class="f">Nombre de la tienda<input class="i" id="tNombre" maxlength="60"></label>
+          <label class="f">Iniciales (avatar)<input class="i" id="tIni" maxlength="3"></label>
+          <label class="f">Texto bajo el nombre<input class="i" id="tSub" maxlength="60"></label>
+        </div>
+        <label class="f" style="margin-top:12px">Link del live
+          <div class="prefix"><span id="host"></span><input id="slug" maxlength="60" spellcheck="false" autocapitalize="off"></div>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>6. Medición</h2>
+        <div class="grid">
+          <label class="f">ID del Pixel de Meta<input class="i" id="pixel" inputmode="numeric" placeholder="123456789012345"></label>
+          <label class="f">Vistas que el video ya tenía (reales)<input class="i" id="vBase" type="number" min="0"></label>
+          <label class="f">El botón Comprar lleva a<select class="i" id="modo"><option value="checkout">Directo al pago</option><option value="carrito">Al carrito</option></select></label>
+        </div>
+        <p class="hint" style="margin:10px 0 0">Con el Pixel se envían ViewContent al entrar e InitiateCheckout al tocar Comprar. Las ventas del live llegan a Shopify con la etiqueta <code id="origenTag"></code>.</p>
+      </section>
+
+      <section class="card">
+        <h2>Borrar este live</h2>
+        <p class="hint">Se borran el video, la configuración y las métricas. No se puede deshacer.</p>
+        <div class="row"><button class="btn danger" type="button" id="del">Borrar live</button><button class="btn danger" type="button" id="delYes" hidden>Sí, borrar definitivamente</button></div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <div class="phone"><video id="pv" playsinline controls preload="metadata"></video><div class="nov" id="nov">Aquí verás el video cuando lo subas</div></div>
+      <div class="vctrl"><span class="time" id="pvTime">0:00</span></div>
+      <section class="card">
+        <h2>Resultados</h2>
+        <div class="kpis" style="margin-top:10px">
+          <div class="kpi"><b id="kV">0</b><span>Vistas</span></div>
+          <div class="kpi"><b id="kW">—</b><span>Tiempo visto prom.</span></div>
+          <div class="kpi"><b id="kC">0</b><span>Personas que tocaron Comprar</span></div>
+          <div class="kpi"><b id="kR">—</b><span>% de vistas a Comprar</span></div>
+          <div class="kpi"><b id="kL">0</b><span>Likes</span></div>
+          <div class="kpi"><b id="kQ">0</b><span>Preguntas escritas</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Lo que pregunta la gente</h2>
+        <p class="hint">Sirve para objeciones, respuestas y nuevos guiones.</p>
+        <div class="feed" id="feed"><div style="background:none;color:var(--dim);padding:0">Aún no hay preguntas.</div></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="savebar">
+  <div class="in">
+    <span class="msg" id="saveMsg">Sin cambios</span>
+    <label class="check"><input type="checkbox" id="pub"> Publicado</label>
+    <a class="btn" id="viewBtn" target="_blank" rel="noopener">Ver live</a>
+    <button class="btn" type="button" id="copyBtn">Copiar link</button>
+    <button class="btn primary" type="button" id="saveBtn">Guardar</button>
+  </div>
+</div>
+
+<script type="module">
+import { $, api, fmt, num, pct, mmss, parseTime, toast } from "/admin/admin.js";
+
+const id = new URLSearchParams(location.search).get("id");
+if (!id) location.href = "/admin/";
+let L, dirty = false, uploading = null;
+const pv = $("#pv");
+
+const markDirty = () => { dirty = true; $("#saveMsg").textContent = "Tienes cambios sin guardar"; $("#saveMsg").classList.add("dirty"); };
+const markClean = (t = "Guardado") => { dirty = false; $("#saveMsg").textContent = t; $("#saveMsg").classList.remove("dirty"); };
+addEventListener("beforeunload", (e) => { if (dirty || uploading) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- cargar ---------- */
+async function load() {
+  try { L = await api("/api/admin/lives/" + id); }
+  catch (x) { $("#title").textContent = "No encontramos este live"; toast(x.message, true); return; }
+  fill(); renderMetrics(L.metricas); loadQuestions();
+  $("#editor").hidden = false; markClean("Sin cambios");
+}
+
+function fill() {
+  const d = L.data;
+  $("#title").textContent = d.producto.nombre || "Live sin nombre";
+  setState(L.published);
+  $("#pub").checked = L.published;
+  $("#host").textContent = location.host + "/l/";
+  $("#slug").value = L.slug;
+  $("#origenTag").textContent = "live-" + L.slug;
+  updateLinks();
+
+  setVideo(d.video);
+  if (d.producto.dominio && d.producto.handle) $("#shopUrl").value = `https://${d.producto.dominio}/products/${d.producto.handle}`;
+  showProd();
+  $("#pNombre").value = d.producto.nombre; $("#pDetalle").value = d.producto.detalle;
+  $("#pPrecio").value = d.producto.precio || ""; $("#pAntes").value = d.producto.antes || "";
+  $("#pIncluye").value = (d.producto.incluye || []).join(", ");
+  $("#tNombre").value = d.tienda.nombre; $("#tIni").value = d.tienda.iniciales; $("#tSub").value = d.tienda.subtitulo;
+  $("#bCada").value = d.banner.cadaSegundos; $("#bDura").value = d.banner.duracionSegundos;
+  $("#oTexto").value = d.oferta.texto; $("#oCupon").value = d.oferta.cupon;
+  $("#oFin").value = d.oferta.terminaEl ? toLocalInput(d.oferta.terminaEl) : "";
+  $("#pixel").value = d.pixelId; $("#vBase").value = d.vistasBase || ""; $("#modo").value = d.modoCompra;
+  renderQ(); renderB();
+}
+const setState = (p) => { $("#state").textContent = p ? "Publicado" : "Borrador"; $("#state").className = "pill " + (p ? "on" : "off"); };
+const liveUrl = () => location.origin + "/l/" + ($("#slug").value || L.slug);
+function updateLinks() { $("#viewBtn").href = "/l/" + L.slug + (L.published ? "" : "?preview=1"); }
+const toLocalInput = (iso) => { const d = new Date(iso); if (isNaN(d)) return ""; const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+/* ---------- campos simples ---------- */
+document.querySelectorAll("#editor input, #editor select").forEach((el) => el.addEventListener("input", markDirty));
+$("#slug").addEventListener("input", () => { $("#origenTag").textContent = "live-" + $("#slug").value; });
+
+/* ---------- producto de Shopify ---------- */
+function showProd() {
+  const p = L.data.producto;
+  $("#prodCard").hidden = !p.dominio;
+  if (!p.dominio) return;
+  $("#prodImg").src = p.foto || ""; $("#prodImg").hidden = !p.foto;
+  $("#prodName").textContent = p.nombre || p.handle;
+  $("#prodLink").textContent = p.variante ? `${p.dominio}/cart/${p.variante}:1` : `${p.dominio}/products/${p.handle}`;
+}
+$("#shopGo").onclick = async () => {
+  const url = $("#shopUrl").value.trim();
+  if (!url) return toast("Pega primero el link del producto.", true);
+  $("#shopGo").disabled = true; $("#shopGo").textContent = "Buscando…";
+  try {
+    const r = await api("/api/admin/shopify?url=" + encodeURIComponent(url));
+    const p = L.data.producto;
+    Object.assign(p, { dominio: r.dominio, handle: r.handle, foto: r.foto, precio: r.precio, antes: r.antes });
+    if (!$("#pNombre").value || $("#pNombre").value === "Live nuevo") $("#pNombre").value = r.nombre;
+    $("#pPrecio").value = r.precio || ""; $("#pAntes").value = r.antes || "";
+    const sel = $("#variante"); sel.innerHTML = "";
+    r.variantes.forEach((v) => { const o = document.createElement("option"); o.value = v.id; o.textContent = `${v.titulo === "Default Title" ? "Única" : v.titulo} · ${fmt(v.precio)}${v.disponible ? "" : " (agotada)"}`; sel.appendChild(o); });
+    p.variante = r.variantes[0]?.id || "";
+    $("#varWrap").hidden = r.variantes.length < 2;
+    showProd(); markDirty();
+    toast("Producto conectado");
+  } catch (x) { toast(x.message, true); }
+  $("#shopGo").disabled = false; $("#shopGo").textContent = "Traer producto";
+};
+$("#variante").onchange = () => { L.data.producto.variante = $("#variante").value; showProd(); markDirty(); };
+
+/* ---------- video: subida por partes ---------- */
+function setVideo(v) {
+  if (v && v.key) { pv.src = "/v/" + v.key; $("#nov").hidden = true; $("#vidName").textContent = (v.nombre || "Video") + (v.duracion ? " · " + mmss(v.duracion) : ""); $("#dropTxt").innerHTML = "<strong>Cambiar video</strong> · toca o arrastra otro"; }
+  else { pv.removeAttribute("src"); $("#nov").hidden = false; $("#vidName").textContent = ""; }
+}
+pv.addEventListener("timeupdate", () => { $("#pvTime").textContent = mmss(pv.currentTime) + (pv.duration ? " / " + mmss(pv.duration) : ""); });
+pv.addEventListener("loadedmetadata", () => { if (L.data.video.key && !L.data.video.duracion && isFinite(pv.duration)) { L.data.video.duracion = Math.round(pv.duration); markDirty(); } });
+
+const drop = $("#drop");
+["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("drag"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("drag")));
+drop.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) upload(f); });
+$("#file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) upload(f); e.target.value = ""; });
+$("#upCancel").onclick = () => { if (uploading) uploading.cancel = true; };
+
+const CHUNK = 20 * 1024 * 1024;
+async function upload(file) {
+  if (uploading) return toast("Espera a que termine la subida actual.", true);
+  if (!file.type.startsWith("video/") && !/\.(mp4|mov|webm|m4v)$/i.test(file.name)) return toast("Ese archivo no es un video.", true);
+  const job = (uploading = { cancel: false });
+  $("#upWrap").hidden = false; $("#upBar").style.width = "0%"; drop.style.pointerEvents = "none";
+  const mb = (b) => (b / 1048576).toFixed(0) + " MB";
+  let init;
+  try {
+    init = await api("/api/admin/upload?action=create", { method: "POST", body: JSON.stringify({ filename: file.name, type: file.type || "video/mp4" }) });
+    const parts = [], total = Math.ceil(file.size / CHUNK);
+    for (let i = 0; i < total; i++) {
+      if (job.cancel) throw new Error("Subida cancelada.");
+      const blob = file.slice(i * CHUNK, Math.min(file.size, (i + 1) * CHUNK));
+      let tries = 0, r;
+      while (true) {
+        try {
+          const res = await fetch(`/api/admin/upload?action=part&key=${encodeURIComponent(init.key)}&uploadId=${encodeURIComponent(init.uploadId)}&part=${i + 1}`, { method: "PUT", body: blob });
+          r = await res.json(); if (!res.ok) throw new Error(r.error || "Error subiendo");
+          break;
+        } catch (e) { if (++tries >= 4) throw new Error("Se cortó la conexión subiendo el video. Intenta de nuevo."); await new Promise((ok) => setTimeout(ok, 1500 * tries)); }
+      }
+      parts.push(r);
+      const done = Math.min(file.size, (i + 1) * CHUNK);
+      $("#upBar").style.width = (done / file.size) * 100 + "%";
+      $("#upTxt").textContent = `Subiendo ${mb(done)} de ${mb(file.size)}…`;
+    }
+    $("#upTxt").textContent = "Terminando…";
+    await api("/api/admin/upload?action=complete", { method: "POST", body: JSON.stringify({ key: init.key, uploadId: init.uploadId, parts }) });
+    L.data.video = { key: init.key, nombre: file.name, duracion: 0 };
+    setVideo(L.data.video);
+    uploading = null;
+    await save(false, "Video subido y guardado");
+  } catch (x) {
+    if (init) api("/api/admin/upload?action=abort", { method: "POST", body: JSON.stringify(init) }).catch(() => {});
+    toast(x.message, true);
+  } finally {
+    uploading = null; drop.style.pointerEvents = ""; setTimeout(() => ($("#upWrap").hidden = true), 1200);
+  }
+}
+
+/* ---------- preguntas ---------- */
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function renderQ() {
+  const box = $("#qlist"); box.innerHTML = "";
+  const Q = L.data.preguntas;
+  if (!Q.length) { box.innerHTML = '<p class="hint" style="margin:0">Todavía no hay preguntas.</p>'; return; }
+  Q.forEach((q, i) => {
+    const row = document.createElement("div"); row.className = "q";
+    row.innerHTML = `
+      <input class="i tm" id="q-t-${i}" aria-label="Segundo">
+      <input class="i" id="q-n-${i}" placeholder="Nombre" aria-label="Nombre">
+      <input class="i qtext" id="q-x-${i}" placeholder="Pregunta" aria-label="Pregunta">
+      <label class="check tienda"><input type="checkbox" id="q-s-${i}">Tienda</label>
+      <span style="display:flex;gap:6px"><button type="button" class="iconbtn" title="Ir a este segundo">${ICON_PLAY}</button><button type="button" class="iconbtn" title="Quitar">${ICON_DEL}</button></span>`;
+    const [t, n, x] = row.querySelectorAll("input.i"), s = row.querySelector("input[type=checkbox]");
+    t.value = mmss(q.t); n.value = q.nombre; x.value = q.texto; s.checked = q.tienda;
+    t.onchange = () => { q.t = parseTime(t.value); t.value = mmss(q.t); markDirty(); };
+    n.oninput = () => { q.nombre = n.value; markDirty(); };
+    x.oninput = () => { q.texto = x.value; markDirty(); };
+    s.onchange = () => { q.tienda = s.checked; n.disabled = s.checked; markDirty(); };
+    n.disabled = q.tienda;
+    const [go, del] = row.querySelectorAll(".iconbtn");
+    go.onclick = () => { pv.currentTime = q.t; pv.play().catch(() => {}); };
+    del.onclick = () => { Q.splice(i, 1); renderQ(); markDirty(); };
+    box.appendChild(row);
+  });
+}
+const addQ = (t) => {
+  L.data.preguntas.push({ t: Math.round(t), nombre: "", texto: "", tienda: false });
+  L.data.preguntas.sort((a, b) => a.t - b.t);
+  renderQ(); markDirty();
+  const i = L.data.preguntas.findIndex((q) => !q.texto && q.t === Math.round(t));
+  $("#q-n-" + i)?.focus();
+};
+$("#qAddNow").onclick = () => { pv.pause(); addQ(pv.currentTime || 0); };
+$("#qAdd").onclick = () => addQ(0);
+
+/* ---------- banner ---------- */
+function renderB() {
+  const box = $("#blist"); box.innerHTML = "";
+  L.data.banner.mensajes.forEach((m, i) => {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `<label class="f grow">Título<input class="i" id="b-t-${i}" maxlength="50"></label><label class="f grow">Subtítulo<input class="i" id="b-s-${i}" maxlength="70"></label><button type="button" class="btn ghost sm" style="height:40px">Quitar</button>`;
+    const [t, s] = row.querySelectorAll("input");
+    t.value = m.titulo; s.value = m.sub;
+    t.oninput = () => { m.titulo = t.value; markDirty(); };
+    s.oninput = () => { m.sub = s.value; markDirty(); };
+    row.querySelector("button").onclick = () => { L.data.banner.mensajes.splice(i, 1); renderB(); markDirty(); };
+    box.appendChild(row);
+  });
+}
+$("#bAdd").onclick = () => { L.data.banner.mensajes.push({ titulo: "", sub: "" }); renderB(); markDirty(); $("#b-t-" + (L.data.banner.mensajes.length - 1)).focus(); };
+
+/* ---------- guardar ---------- */
+function collect() {
+  const d = L.data;
+  d.producto.nombre = $("#pNombre").value; d.producto.detalle = $("#pDetalle").value;
+  d.producto.precio = Number($("#pPrecio").value) || 0; d.producto.antes = Number($("#pAntes").value) || 0;
+  d.producto.incluye = $("#pIncluye").value.split(",").map((s) => s.trim()).filter(Boolean);
+  d.tienda = { nombre: $("#tNombre").value, iniciales: $("#tIni").value, subtitulo: $("#tSub").value };
+  d.banner.cadaSegundos = Number($("#bCada").value) || 10; d.banner.duracionSegundos = Number($("#bDura").value) || 4;
+  const fin = $("#oFin").value;
+  d.oferta = { texto: $("#oTexto").value, cupon: $("#oCupon").value, terminaEl: fin ? new Date(fin).toISOString() : "" };
+  d.pixelId = $("#pixel").value; d.vistasBase = Number($("#vBase").value) || 0; d.modoCompra = $("#modo").value;
+  return d;
+}
+async function save(silent, msg = "Guardado") {
+  $("#saveBtn").disabled = true;
+  try {
+    const r = await api("/api/admin/lives/" + id, { method: "PUT", body: JSON.stringify({ slug: $("#slug").value, published: $("#pub").checked, data: collect() }) });
+    L.slug = r.slug; L.published = r.published; L.data = { ...L.data, ...r.data };
+    $("#slug").value = r.slug; setState(r.published); updateLinks();
+    $("#title").textContent = L.data.producto.nombre || "Live sin nombre";
+    renderQ(); renderB();
+    markClean(msg); if (!silent) toast(msg);
+  } catch (x) {
+    toast(x.message, true);
+    if ($("#pub").checked && !L.published) $("#pub").checked = false;
+  }
+  $("#saveBtn").disabled = false;
+}
+$("#saveBtn").onclick = () => save(false);
+$("#pub").onchange = () => save(false, $("#pub").checked ? "Live publicado" : "Live despublicado");
+addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); save(false); } });
+$("#copyBtn").onclick = async () => {
+  const u = liveUrl();
+  try { await navigator.clipboard.writeText(u); toast("Link copiado: " + u); } catch { prompt("Copia el link:", u); }
+};
+
+/* ---------- borrar ---------- */
+$("#del").onclick = () => { $("#delYes").hidden = false; $("#del").hidden = true; };
+$("#delYes").onclick = async () => {
+  try { await api("/api/admin/lives/" + id, { method: "DELETE" }); dirty = false; location.href = "/admin/"; }
+  catch (x) { toast(x.message, true); }
+};
+
+/* ---------- métricas ---------- */
+function renderMetrics(m) {
+  $("#kV").textContent = num(m.vistas);
+  $("#kW").textContent = m.vistoPromedio ? mmss(m.vistoPromedio) : "—";
+  $("#kC").textContent = num(m.compradores);
+  $("#kR").textContent = pct(m.compradores, m.vistas);
+  $("#kL").textContent = num(m.likes);
+  $("#kQ").textContent = num(m.preguntas);
+}
+async function loadQuestions() {
+  try {
+    const qs = await api("/api/admin/questions?live=" + id);
+    if (!qs.length) return;
+    const feed = $("#feed"); feed.innerHTML = "";
+    qs.forEach((q) => {
+      const d = document.createElement("div");
+      const t = document.createElement("time"); t.textContent = new Date(q.ts).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
+      d.append(t, document.createTextNode(q.text)); feed.appendChild(d);
+    });
+  } catch {}
+}
+
+load();
+</script>
+</body>
+</html>

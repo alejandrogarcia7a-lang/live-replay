@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mis lives</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>Mis lives</h1>
+    <button class="btn ghost" id="out">Salir</button>
+    <button class="btn primary" id="newBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuevo live</button>
+  </div>
+
+  <form class="card" id="newForm" hidden style="margin-bottom:16px">
+    <h2>Nuevo live</h2>
+    <p class="hint">Ponle el nombre del producto o la campaña. Después subes el video y conectas el producto.</p>
+    <div class="row">
+      <label class="f grow">Nombre<input class="i" id="newName" maxlength="90" placeholder="Combo Hombres Irresistibles" required></label>
+      <button class="btn primary">Crear y editar</button>
+      <button class="btn ghost" type="button" id="newCancel">Cancelar</button>
+    </div>
+  </form>
+
+  <div class="lives" id="list" aria-busy="true"></div>
+</div>
+
+<script type="module">
+import { $, api, num, pct, toast, logout } from "/admin/admin.js";
+
+$("#out").onclick = logout;
+$("#newBtn").onclick = () => { $("#newForm").hidden = false; $("#newName").focus(); };
+$("#newCancel").onclick = () => { $("#newForm").hidden = true; };
+$("#newForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api("/api/admin/lives", { method: "POST", body: JSON.stringify({ nombre: $("#newName").value }) });
+    location.href = "/admin/live?id=" + r.id;
+  } catch (x) { toast(x.message, true); }
+});
+
+async function load() {
+  const list = $("#list");
+  try {
+    const lives = await api("/api/admin/lives");
+    list.setAttribute("aria-busy", "false");
+    if (!lives.length) {
+      list.innerHTML = `<div class="card empty"><strong>Todavía no tienes lives</strong>Crea el primero con el botón “Nuevo live”: subes el video, conectas el producto de Shopify y te queda el link para tus anuncios.</div>`;
+      return;
+    }
+    list.innerHTML = "";
+    for (const l of lives) {
+      const m = l.metricas;
+      const a = document.createElement("a");
+      a.className = "live"; a.href = "/admin/live?id=" + l.id;
+      a.innerHTML = `
+        ${l.foto ? `<img alt="" src="">` : `<div class="noimg"></div>`}
+        <div class="t"><strong></strong><small></small><div style="margin-top:4px"><span class="pill ${l.published ? "on" : "off"}">${l.published ? "Publicado" : "Borrador"}</span></div></div>
+        <div class="stats">
+          <div class="stat"><b>${num(m.vistas)}</b><span>Vistas</span></div>
+          <div class="stat"><b>${m.vistoPromedio ? Math.round(m.vistoPromedio) + "s" : "—"}</b><span>Visto prom.</span></div>
+          <div class="stat"><b>${num(m.compradores)}</b><span>Clic comprar</span></div>
+          <div class="stat"><b>${pct(m.compradores, m.vistas)}</b><span>% a compra</span></div>
+        </div>`;
+      if (l.foto) a.querySelector("img").src = l.foto;
+      a.querySelector("strong").textContent = l.producto || "Sin nombre";
+      a.querySelector("small").textContent = "/l/" + l.slug + (l.tienda ? " · " + l.tienda : "");
+      list.appendChild(a);
+    }
+  } catch (x) {
+    list.innerHTML = `<div class="card empty"><strong>No pudimos cargar tus lives</strong>${x.message}</div>`;
+  }
+}
+load();
+</script>
+</body>
+</html>
